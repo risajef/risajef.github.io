@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "release": "runtime-assets-sha256-a085cc524de2e9bc595c0e0901b3180edb1ddcb209275f90b281dfce2bd1a6f8",
+  "release": "runtime-assets-sha256-75f130184692bd3925966d1417241adc763f22b9821b940e7e34593b33ffaad1",
   "archive": "runtime-assets.tar.gz",
-  "sha256": "a085cc524de2e9bc595c0e0901b3180edb1ddcb209275f90b281dfce2bd1a6f8"
+  "sha256": "75f130184692bd3925966d1417241adc763f22b9821b940e7e34593b33ffaad1"
 }

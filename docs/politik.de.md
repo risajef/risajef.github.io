@@ -17,6 +17,10 @@ Seit Anfangs 2025 bin ich gewähltes Mitglied des [Einwohnerrats](https://www.be
 
 Zusätzlich bin ich Mitglied der [Tiefbaukomission](https://www.beringen.ch/de/tiefbau), der [Schwimmbadkomission](https://www.beringen.ch/de/schwimmbad) und im [Parteivorstand](https://www.evp-sh-2024.ch/parteivorstand) unserer kantonalen Partei.
 
+## Interpellation zur Wasserversorgung
+
+In meiner Interpellation frage ich den Gemeinderat, wie die Wasserversorgung in Beringen angesichts eines zweiten Rechenzentrums gesichert werden soll. [Interpellation im Wortlaut (PDF)](https://www.beringen.ch/uploads/files/pdf/Behoerde-Politik/Einwohnerrat/Vorstoesse/2026/2026%20Interpellation%20Wasserversorgungssicherheit%20angesichts%20eines%20zweiten%20Rechenzentrums.pdf)
+
 # Smartvote
 Meine politische Haltung ermittelt via [smartvote](https://smartvote.ch): 
 
@@ -103,6 +107,12 @@ Ich erstellte eine [Seite](/politik/zonenplanaenderung/) mit neutralen Fakten zu
 # Abstimmungen und Wahlen im Einwohnerrat {: .vote}
 
 Hier lege ich Rechenschaft ab über was ich abgestimmt oder wen ich gewählt habe im Einwohnerrat. Die Vorlagen können auf der [Webseite](https://www.beringen.ch/de/einwohnerrat-vorlagen) der Gemeinde Beringen gefunden werden.
+
+## 8. Dezember 2026
+
+Der Einwohnerrat beriet und genehmigte das Budget 2027. Jonas Bolli beantragte, den Steuerfuss um zwei Prozentpunkte zu erhöhen. Der Rat lehnte den Antrag ab und beliess den Steuerfuss bei 91 Prozent. [Beschlüsse des Einwohnerrats (PDF)](https://www.beringen.ch/uploads/files/pdf/Behoerde-Politik/Einwohnerrat/Beschluesse/2026/Einwohnerrat%20Beschlusse%204.%20Sitzung%20vom%208.%20Dezember%202026.pdf)
+
+Ich argumentierte gegen die Erhöhung. Ein budgetiertes Defizit allein reicht für mich als Begründung für eine Steuererhöhung nicht aus. In der Vergangenheit fiel die Jahresrechnung fast immer besser aus als budgetiert. An derselben Sitzung begründete ich meine [Interpellation zur Wasserversorgung](#interpellation-zur-wasserversorgung).
 
 ## 30. Juni 2026
 [Link](https://www.beringen.ch/uploads/files/pdf/Behoerde-Politik/Einwohnerrat/Beschluesse/2026/Einwohnerrat%20Beschlusse%202.%20Sitzung%20vom%2030.%20Juni%202026.pdf)

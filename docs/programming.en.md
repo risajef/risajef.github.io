@@ -75,6 +75,12 @@ Apr 2018 – Jun 2019
 
 # Projects
 
+## Kirche Live
+
+[**GitHub**](https://github.com/risajef/kirche-live), [**Release**](https://github.com/risajef/kirche-live/releases/latest)
+
+Kirche Live is a self-hosted app for live translated captions during church services. Guests scan a QR code on their phones, choose a language, and can listen to the translation read aloud.
+
 ## Learn Ancient Hebrew
 
 [**GitHub**](https://github.com/risajef/hebr-isch), [**Web Demo**](https://retoweber.info/tools/hebr-isch/)

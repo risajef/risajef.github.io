@@ -18,6 +18,10 @@ Since early 2025, I have been an elected member of the [Residents' Council](http
 
 In addition, I am a member of the [Civil Engineering Commission](https://www.beringen.ch/de/tiefbau), the [Swimming Pool Commission](https://www.beringen.ch/de/schwimmbad), and the [party executive board](https://www.evp-sh-2024.ch/parteivorstand) of our cantonal party.
 
+## Interpellation on water supply
+
+In my interpellation, I ask the municipal council how it plans to safeguard Beringen’s water supply in light of a second data centre. [Full text of the interpellation (PDF, German)](https://www.beringen.ch/uploads/files/pdf/Behoerde-Politik/Einwohnerrat/Vorstoesse/2026/2026%20Interpellation%20Wasserversorgungssicherheit%20angesichts%20eines%20zweiten%20Rechenzentrums.pdf)
+
 # Smartvote
 
 My political positions as measured by [smartvote](https://smartvote.ch):
@@ -113,6 +117,11 @@ I created a [page](/politik/zonenplanaenderung/) with neutral facts about the ba
 
 Here I give an account of how I voted or whom I elected in the Residents' Council. The proposals can be found on the municipality’s [website](https://www.beringen.ch/de/einwohnerrat-vorlagen).
 
+## 8 December 2026
+
+The Residents’ Council debated and approved the 2027 budget. Jonas Bolli proposed raising the municipal tax rate by two percentage points. The council rejected the proposal and kept the tax rate at 91 percent. [Council decisions (PDF, German)](https://www.beringen.ch/uploads/files/pdf/Behoerde-Politik/Einwohnerrat/Beschluesse/2026/Einwohnerrat%20Beschlusse%204.%20Sitzung%20vom%208.%20Dezember%202026.pdf)
+
+I argued against the increase. A projected deficit alone is insufficient grounds for raising taxes in my view. In previous years, the final accounts almost always turned out better than budgeted. At the same meeting, I presented my [interpellation on water supply](#interpellation-on-water-supply).
 
 ## 30. June 2026
 

@@ -76,6 +76,12 @@ Apr 2018 – Jun 2019
 
 # Projekte
 
+## Kirche Live
+
+[**GitHub**](https://github.com/risajef/kirche-live), [**Release**](https://github.com/risajef/kirche-live/releases/latest)
+
+Kirche Live ist eine selbst betriebene Anwendung für live übersetzte Untertitel im Gottesdienst. Gäste öffnen die Untertitel per QR-Code auf ihrem Smartphone, wählen ihre Sprache und können sich die Übersetzung vorlesen lassen.
+
 ## Althebräisch lernen
 
 [**GitHub**](https://github.com/risajef/hebr-isch), [**Web Demo**](https://retoweber.info/tools/hebr-isch/)
