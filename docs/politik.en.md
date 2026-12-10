@@ -119,6 +119,14 @@ Here I give an account of how I voted or whom I elected in the Residents' Counci
 
 ## 8 December 2026
 
+| My vote | Council decision | Proposal |
+| --- | --- | --- |
+| ✓ | ✓ | Election of Beatrix Delafontaine as council president |
+| ✓ | ✓ | Election of Roman Schönenberger as vice president |
+| ✓ | ✓ | Election of Beat Knecht as deputy clerk |
+| Abstention | ✓ | Election of Reto Weber and Carmen Vlah as vote counters |
+| ✓ | ✓ | 2027 municipal budget for Beringen |
+
 The Residents’ Council debated and approved the 2027 budget. Jonas Bolli proposed raising the municipal tax rate by two percentage points. The council rejected the proposal and kept the tax rate at 91 percent. [Council decisions (PDF, German)](https://www.beringen.ch/uploads/files/pdf/Behoerde-Politik/Einwohnerrat/Beschluesse/2026/Einwohnerrat%20Beschlusse%204.%20Sitzung%20vom%208.%20Dezember%202026.pdf)
 
 I argued against the increase. A projected deficit alone is insufficient grounds for raising taxes in my view. In previous years, the final accounts almost always turned out better than budgeted. At the same meeting, I presented my [interpellation on water supply](#interpellation-on-water-supply).

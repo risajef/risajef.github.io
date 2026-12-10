@@ -110,6 +110,14 @@ Hier lege ich Rechenschaft ab über was ich abgestimmt oder wen ich gewählt hab
 
 ## 8. Dezember 2026
 
+| Meine Stimme | Einwohnerratsbeschluss | Name der Vorlage |
+| --- | --- | --- |
+| ✓ | ✓ | Wahl von Beatrix Delafontaine zur Einwohnerratspräsidentin |
+| ✓ | ✓ | Wahl von Roman Schönenberger zum Vizepräsidenten |
+| ✓ | ✓ | Wahl von Beat Knecht zum Stellvertreter der Aktuarin |
+| Enthaltung | ✓ | Wahl von Reto Weber und Carmen Vlah zu Stimmenzählenden |
+| ✓ | ✓ | Budget 2027 der Einwohnergemeinde Beringen |
+
 Der Einwohnerrat beriet und genehmigte das Budget 2027. Jonas Bolli beantragte, den Steuerfuss um zwei Prozentpunkte zu erhöhen. Der Rat lehnte den Antrag ab und beliess den Steuerfuss bei 91 Prozent. [Beschlüsse des Einwohnerrats (PDF)](https://www.beringen.ch/uploads/files/pdf/Behoerde-Politik/Einwohnerrat/Beschluesse/2026/Einwohnerrat%20Beschlusse%204.%20Sitzung%20vom%208.%20Dezember%202026.pdf)
 
 Ich argumentierte gegen die Erhöhung. Ein budgetiertes Defizit allein reicht für mich als Begründung für eine Steuererhöhung nicht aus. In der Vergangenheit fiel die Jahresrechnung fast immer besser aus als budgetiert. An derselben Sitzung begründete ich meine [Interpellation zur Wasserversorgung](#interpellation-zur-wasserversorgung).
