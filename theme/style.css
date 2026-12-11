@@ -829,6 +829,11 @@ a code {
     width: 100%;
 }
 
+.page-type-finance-dashboard #finanzmonitor,
+.page-type-finance-dashboard #budget {
+    scroll-margin-top: 6rem;
+}
+
 .float-right {
     max-width: 30%;
     float: right;

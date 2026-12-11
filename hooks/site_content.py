@@ -13,9 +13,9 @@ import yaml
 from mkdocs.plugins import get_plugin_logger
 
 try:
-    from .embeds import add_iframe_fallback
+    from .embeds import add_iframe_fallback, render_finance_dashboard
 except ImportError:
-    from embeds import add_iframe_fallback
+    from embeds import add_iframe_fallback, render_finance_dashboard
 
 log = get_plugin_logger(__name__)
 PLACEHOLDER = "<!-- AUTO_SNIPPETS -->"
@@ -52,6 +52,8 @@ class ContentBuilder:
         """Replace placeholder blocks with auto-generated Markdown."""
         meta = getattr(page, "meta", None)
         if meta is not None:
+            if meta.get("page_type") == "finance-dashboard":
+                return render_finance_dashboard(self.docs_dir)
             meta["suppress_translation_banner"] = meta.get("page_type") == "iframe" or self._has_no_own_content(markdown)
 
         markdown = MERMAID_IMAGE_PATTERN.sub(

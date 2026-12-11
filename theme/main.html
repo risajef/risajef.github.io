@@ -77,6 +77,10 @@
     {%- endfor %}
 
     <link rel="stylesheet" href="{{ 'style.css' | url }}">
+    {% if page.meta and page.meta.get('page_type') == 'finance-dashboard' %}
+    <link rel="stylesheet" href="{{ 'assets/apps/finanzen-beringen/styles.css' | url }}">
+    <script defer src="{{ 'assets/apps/finanzen-beringen/app.js' | url }}"></script>
+    {% endif %}
     <link rel="preload" href="{{ 'fonts/inter.woff2' | url }}" as="font" type="font/woff2" crossorigin fetchpriority="high">
     <link rel="preload" href="{{ 'fonts/gidole.woff2' | url }}" as="font" type="font/woff2" crossorigin fetchpriority="high">
     <style type="text/css">
