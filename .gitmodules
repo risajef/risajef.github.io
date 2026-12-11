@@ -44,3 +44,6 @@
 	path = docs/assets/koine-griechisch
 	url = https://github.com/risajef/griechisch.git
 	branch = main
+[submodule "docs/assets/finanzen-beringen"]
+	path = docs/assets/finanzen-beringen
+	url = https://github.com/risajef/finanzen-beringen.git

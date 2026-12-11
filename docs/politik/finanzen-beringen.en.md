@@ -14,6 +14,10 @@ source_lang: de
 
 # Finances of the municipality of Beringen
 
+<iframe id="finanzmonitor" src="/assets/apps/finanzen-beringen/" title="Interactive Beringen finance dashboard (in German)" lang="en" loading="lazy" style="height: 82vh;"></iframe>
+
+[Open the finance dashboard at full width (in German)](/assets/apps/finanzen-beringen/)
+
 I created a few charts based on the financial statements and budgets of the municipality of Beringen. I may have made mistakes — if you spot one, please let me know.
 
 ## Per-capita spending in Beringen

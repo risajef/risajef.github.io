@@ -14,6 +14,7 @@ exclude_docs: |
   assets/buchfalten/**
   assets/csv-editor/**
   assets/diabetes_gui/**
+  assets/finanzen-beringen/**
   assets/hebr-isch/**
   assets/koine-griechisch/**
   assets/hoare-logic/**

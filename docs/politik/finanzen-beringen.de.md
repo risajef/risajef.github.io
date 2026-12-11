@@ -13,6 +13,10 @@ auto_translated: false
 
 # Finanzen der Gemeinde Beringen
 
+<iframe id="finanzmonitor" src="/assets/apps/finanzen-beringen/" title="Interaktiver Finanzmonitor Beringen" lang="de-CH" loading="lazy" style="height: 82vh;"></iframe>
+
+[Finanzmonitor in voller Breite öffnen](/assets/apps/finanzen-beringen/)
+
 Ich erstellte einige Graphen aus den Rechnungen und den Budgets der Gemeinde Beringen. Eventuell machte ich ein paar Fehler. Wenn dir einer auffällt, lass es mich wissen.
 
 ## Ausgaben pro Einwohner:in in Beringen

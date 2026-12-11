@@ -123,6 +123,14 @@ EMBEDDED_APPS = (
     ),
     EmbeddedApp("csv-editor", "CSV Editor", DOCS_DIR / "assets/csv-editor", PUBLISH_ROOT / "csv-editor", Path("index.html")),
     EmbeddedApp(
+        "finanzen-beringen",
+        "Finanzmonitor Beringen",
+        DOCS_DIR / "assets/finanzen-beringen",
+        PUBLISH_ROOT / "finanzen-beringen",
+        Path("index.html"),
+        publish_paths=("index.html", "app.js", "styles.css", "data/*.csv", "data/*.json"),
+    ),
+    EmbeddedApp(
         "diabetes-gui", "Diabetes GUI", DOCS_DIR / "assets/diabetes_gui", PUBLISH_ROOT / "diabetes-gui", Path("index.html"),
         publish_paths=("index.html", "*.js", "styles.css", "vendor/*.js", "vendor/*.LICENSE", "vendor/manifest.json"),
     ),
