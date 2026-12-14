@@ -106,15 +106,50 @@ jobs:
           compression-level: 0
           if-no-files-found: error
 
+      - name: Verify the site with the refreshed Echo archive
+        if: inputs.audio == 'refresh'
+        env:
+          PIPER_TTS_GENERATE_AUDIO: "false"
+          REQUIRE_ECHO_TTS: "true"
+        run: |
+          checksum=$(sha256sum echo-tts.tar.gz | cut -d ' ' -f 1)
+          .venv/bin/python -m scripts.echo_release install echo-tts.tar.gz "$checksum"
+          npm run check-site
+
       - name: Upload Pages artifact
-        if: inputs.audio != 'refresh'
+        if: inputs.audio != 'refresh' || (github.ref == 'refs/heads/main' && inputs.revision == '')
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
-  deploy:
-    if: inputs.audio != 'refresh'
+  publish-echo:
+    if: inputs.audio == 'refresh' && github.ref == 'refs/heads/main' && inputs.revision == ''
     needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: echo-tts-runtime
+          path: .cache/echo-release
+      - name: Publish and pin the verified Echo release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch origin refs/heads/main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)"
+          python3 -m scripts.echo_release publish .cache/echo-release/echo-tts.tar.gz
+          git add -- echo-tts.lock.json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Pin refreshed Echo narration'
+            git push origin HEAD:refs/heads/main
+          fi
+
+  deploy:
+    if: ${{ always() && needs.build.result == 'success' && (needs.publish-echo.result == 'success' || (inputs.audio != 'refresh' && needs.publish-echo.result == 'skipped')) }}
+    needs: [build, publish-echo]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

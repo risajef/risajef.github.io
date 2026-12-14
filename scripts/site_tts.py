@@ -110,6 +110,8 @@ def run(args: list[str]) -> None:
     if plan:
         Path(plan).write_text(json.dumps(chapters, ensure_ascii=False, sort_keys=True), encoding="utf-8")
     print(f"Narration: {counts['echo']} Echo, {counts['piper']} Piper fallback, {counts['pending']} pending; {len(chapters)} unique chapters")
+    if os.environ.get("REQUIRE_ECHO_TTS") == "true" and (not counts["echo"] or counts["piper"] or counts["pending"]):
+        raise SystemExit("The refreshed Echo archive does not cover every chapter in this revision")
 
 
 if __name__ == "__main__":

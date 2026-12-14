@@ -1,7 +1,7 @@
 """Generate and restore the content-addressed Echo narration archive."""
 
 import argparse
-import hashlib
+import gzip
 import json
 import os
 import random
@@ -16,6 +16,7 @@ from pathlib import Path
 
 from .artifact_io import replace_directories
 from .openai_tts import MODEL, SAMPLE_RATE, VOICE, realtime_session, split_text, synthesize
+from .publish_runtime_assets import upload, write_checksum
 from .runtime_assets import sha256
 from .site_tts import CACHE, ROOT, chapter_key
 
@@ -124,9 +125,13 @@ def generate(plan: Path, output: Path, workers: int) -> None:
 
         write_json(assets / MANIFEST, {"model": MODEL, "voice": VOICE, "clips": clips})
         bundle = work / ARCHIVE
-        with tarfile.open(bundle, "w:gz", compresslevel=1) as archive:
-            for file in sorted(assets.iterdir()):
-                archive.add(file, arcname=file.name)
+        with bundle.open("wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, compresslevel=1) as compressed:
+            with tarfile.open(fileobj=compressed, mode="w") as archive:
+                for file in sorted(assets.iterdir()):
+                    info = tarfile.TarInfo(file.name)
+                    info.size = file.stat().st_size
+                    with file.open("rb") as handle:
+                        archive.addfile(info, handle)
         bundle.replace(output)
     print(f"Generated {output} with {len(clips)} Echo chapters", flush=True)
 
@@ -168,6 +173,22 @@ def restore() -> None:
         install(Path(directory) / ARCHIVE, checksum)
 
 
+def publish(archive: Path) -> None:
+    if archive.name != ARCHIVE:
+        raise ValueError(f"Expected an archive named {ARCHIVE}")
+    checksum = sha256(archive)
+    if LOCK.is_file() and read_json(LOCK)["sha256"] == checksum:
+        print("The current Echo release already contains this archive", flush=True)
+        return
+    checksum_path = archive.with_suffix(".gz.sha256")
+    write_checksum(archive, checksum_path)
+    release = upload(archive, checksum_path, prefix="echo-tts")
+    temporary = LOCK.with_suffix(".json.tmp")
+    write_json(temporary, {"version": 1, "release": release, "sha256": checksum})
+    temporary.replace(LOCK)
+    print(f"Pinned Echo audio to {release}", flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -178,12 +199,16 @@ def main() -> None:
     local = commands.add_parser("install")
     local.add_argument("archive", type=Path)
     local.add_argument("checksum")
+    publishing = commands.add_parser("publish")
+    publishing.add_argument("archive", type=Path)
     commands.add_parser("restore")
     args = parser.parse_args()
     if args.command == "generate":
         generate(args.plan, args.output, args.workers)
     elif args.command == "install":
         install(args.archive, args.checksum)
+    elif args.command == "publish":
+        publish(args.archive)
     else:
         restore()
 

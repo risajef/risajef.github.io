@@ -263,7 +263,11 @@
         <span>GitHub</span>
     </a>
     <div class="piper-tts-player" data-role="piper-tts-player">
-        {{ piper_tts_playlist(page, mode="compact") }}
+        {% set audio_player = piper_tts_playlist(page, mode="compact") %}
+        {{ audio_player }}
+        {% if audio_player %}
+        <small class="tts-disclosure" title="{{ 'KI-generierte Stimme' if current_locale == 'de' else 'AI-generated voice' }}">{{ 'KI-Stimme' if current_locale == 'de' else 'AI voice' }}</small>
+        {% endif %}
     </div>
     <a id="simple-analytics-badge"
         href="https://dashboard.simpleanalytics.com/retoweber.info?utm_source=retoweber.info&utm_content=badge&affiliate=woruk-rob"

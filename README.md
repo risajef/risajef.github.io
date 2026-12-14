@@ -7,14 +7,15 @@ Python 3.11 and Node.js 22 are the deployment toolchain.
 - `apt-get install libasound2`
 - `uv sync --frozen`
 - `npm run restore-runtime-assets`
+- `.venv/bin/python -m scripts.echo_release restore`
 - `npm run build-tools`
 - `npm run check-site`
-- `PATH="$PWD/node_modules/.bin:$PATH" uv run mkdocs serve`
+- `PATH="$PWD/node_modules/.bin:$PATH" .venv/bin/python -m scripts.site_tts serve`
 
 # Deploying to GitHub Pages
 
-Deployment is manual. For changes that do **not** affect Piper audio, commit
-the intended source changes and their lockfiles, then push:
+Deployment is manual. Commit and push the intended changes for a regular
+deployment with the already published narration:
 
 ```bash
 git add <changed-files>
@@ -23,14 +24,9 @@ git push origin main
 .venv/bin/python scripts/deploy.py
 ```
 
-For a change that affects a spoken page or the TTS configuration, refresh the
-runtime-assets release first using the procedure below, then run the same
-commit, push, and dispatch commands. The [Deploy GitHub Pages](.github/workflows/deploy-pages.yml) workflow then
-checks out submodules, installs the locked Node and Python dependencies,
-restores the exact release archive and SHA-256 selected in `runtime-assets.lock.json`, runs
-`npm run build-tools` and `npm run check-site`, and deploys the resulting
-`site/` directory. A successful workflow publishes
-<https://risajef.github.io/>.
+The [Deploy GitHub Pages](.github/workflows/deploy-pages.yml) workflow checks
+out submodules, restores the pinned runtime and Echo archives, builds the site,
+and publishes it at <https://risajef.github.io/>.
 
 The helper requires a clean `main` checkout matching the pushed remote revision
 and dispatches that exact commit. It does not stage, commit, push, or publish runtime
@@ -40,26 +36,23 @@ the actual build and deployment result.
 You can also use **Actions → Deploy GitHub Pages → Run workflow**. Supply the
 intended commit SHA in `revision`, or leave it blank to use the selected ref.
 
-## OpenAI audio pilot
+## Website narration
 
-The pilot uses `gpt-realtime-2.1-mini` to narrate the German **Finanzen Beringen**
-page. It uses the same chapter boundaries and filenames as Piper. Long chapters
-are sent in smaller requests and encoded as one MP3 per chapter.
+The site uses the Echo voice from `gpt-realtime-2.1-mini` for German and English.
+Each playlist entry keeps its chapter title. The builder reuses audio for
+identical chapter texts and narrates long chapters in smaller requests before
+encoding a single MP3. A normal build uses a matching Echo MP3 first and a
+valid Piper MP3 as fallback. To publish a full Piper backup build, choose
+`audio = piper` in the deployment workflow.
 
-1. Add `OPENAI_API_KEY` under **Settings → Secrets and variables → Actions**.
-2. In **Actions → Deploy GitHub Pages → Run workflow**, leave `revision` blank
-   and set `openai_tts` to `generate`. Use `verify` to check the chapter plan
-   without an API key or paid requests.
-3. Download `finanzen-beringen-openai-tts` from the workflow run. Open its root
-   `index.html` to listen. The artifact also includes the site page with its
-   updated player and a manifest with per-request API usage.
-
-Set `openai_tts` to `compare` to narrate **Sauberkeit ist unmenschlich** in all
-ten built-in Realtime voices. The `openai-voice-comparison` artifact includes
-an offline player with a chapter selector and all MP3s.
-
-A dispatch with `openai_tts` set to `off` follows the regular GitHub Pages
-deployment.
+To refresh the narration, add `OPENAI_API_KEY` under **Settings → Secrets and
+variables → Actions**. Push the updated content to `main`, then start
+**Deploy GitHub Pages** on `main` with `audio = refresh` and `revision` empty.
+The workflow generates only new or changed Echo audio, verifies that every
+chapter has an Echo MP3, publishes the verified archive, commits
+`echo-tts.lock.json`, and deploys. A refresh on a feature branch produces an
+`echo-tts-runtime` artifact for review. Ordinary `audio = echo` deployments
+use the pinned archive from `echo-tts.lock.json`.
 
 ## Runtime assets and recovery
 
@@ -79,12 +72,12 @@ To restore a local backup without downloading:
 npm run restore-runtime-assets -- --archive /path/to/runtime-assets.tar.gz
 ```
 
-When spoken content or TTS configuration changes, generate and verify its audio
-locally, then publish a new runtime release:
+To refresh the Piper backup, generate and verify its audio locally, then
+publish a new runtime release:
 
 ```bash
 PIPER_TTS_GENERATE_AUDIO=true npm run build
-PIPER_TTS_GENERATE_AUDIO=false npm run check-site
+SITE_TTS_PROVIDER=piper PIPER_TTS_GENERATE_AUDIO=false npm run check-site
 npm run publish-runtime-assets
 ```
 
@@ -96,11 +89,10 @@ deployment. Never edit the existing release or copy its checksum into the lock
 without verifying the archive itself. Failed publication leaves the old release
 and lock usable; inspect any leftover draft before retrying.
 
-The archive manifest records source revision and generation input hashes.
-Audio generation requires the locally configured Piper GPU/runtime. CI runs
-cache-only and fails for stale or absent audio. If that happens, rebuild the
-intended source revision locally, publish its runtime release, commit its new
-lock, and dispatch that new revision.
+The archive manifest records the source revision and generation input hashes.
+Piper audio generation requires the locally configured GPU/runtime. A deployment
+with `audio = piper` validates every cached Piper chapter, so refresh the backup
+archive first when the source has changed.
 
 If a referenced release is lost, restore its exact bytes from a verified backup.
 If exact recovery is impossible, create a new release and commit a new lock;

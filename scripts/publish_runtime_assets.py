@@ -55,10 +55,10 @@ def write_checksum(archive_path: Path, checksum_path: Path) -> None:
     checksum_path.write_text(f"{digest.hexdigest()}  {archive_path.name}\n", encoding="utf-8")
 
 
-def upload(archive_path: Path, checksum_path: Path) -> str:
+def upload(archive_path: Path, checksum_path: Path, *, prefix: str = "runtime-assets") -> str:
     repo = resolve_repo_slug()
     digest = file_digest(archive_path)
-    release_tag = f"runtime-assets-sha256-{digest}"
+    release_tag = f"{prefix}-sha256-{digest}"
     revision = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=PROJECT_DIR, check=True, capture_output=True, text=True,
     ).stdout.strip()

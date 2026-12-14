@@ -400,11 +400,19 @@ ul {
     height: 2.25rem;
 }
 
+.tts-disclosure {
+    align-self: center;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
 .piper-tts-button-wrapper {
     position: relative;
     display: flex;
     align-items: stretch;
     width: 100%;
+    min-width: 0;
     height: 100%;
 }
 
