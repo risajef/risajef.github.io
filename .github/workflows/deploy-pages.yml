@@ -8,13 +8,14 @@ on:
         required: false
         type: string
       openai_tts:
-        description: 'Finanzen Beringen pilot (verify the plan or generate a downloadable preview)'
+        description: 'Verify the pilot, generate its audio, or compare voices for the blog article'
         type: choice
         default: 'off'
         options:
           - 'off'
           - verify
           - generate
+          - compare
 
 permissions:
   contents: read
@@ -85,11 +86,11 @@ jobs:
         run: npm run check-site
 
       - name: Verify the OpenAI chapter plan
-        if: inputs.openai_tts != 'off'
+        if: inputs.openai_tts == 'verify' || inputs.openai_tts == 'generate'
         run: .venv/bin/python scripts/openai_tts.py
 
       - name: Install preview dependencies
-        if: inputs.openai_tts == 'generate'
+        if: inputs.openai_tts == 'generate' || inputs.openai_tts == 'compare'
         run: |
           uv pip install --python .venv/bin/python 'websocket-client==1.9.0'
           sudo apt-get update
@@ -111,6 +112,20 @@ jobs:
         with:
           name: finanzen-beringen-openai-tts
           path: openai-tts-preview/
+          if-no-files-found: error
+
+      - name: Generate the blog article in all OpenAI voices
+        if: inputs.openai_tts == 'compare'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: .venv/bin/python scripts/openai_tts.py --compare --output openai-voice-comparison
+
+      - name: Upload OpenAI voice comparison
+        if: inputs.openai_tts == 'compare'
+        uses: actions/upload-artifact@v4
+        with:
+          name: openai-voice-comparison
+          path: openai-voice-comparison/
           if-no-files-found: error
 
       - name: Upload Pages artifact

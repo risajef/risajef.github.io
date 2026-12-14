@@ -54,8 +54,12 @@ are sent in smaller requests and encoded as one MP3 per chapter.
    `index.html` to listen. The artifact also includes the site page with its
    updated player and a manifest with per-request API usage.
 
-The two pilot modes produce a preview workflow run. A dispatch with `openai_tts`
-set to `off` follows the regular GitHub Pages deployment.
+Set `openai_tts` to `compare` to narrate **Sauberkeit ist unmenschlich** in all
+ten built-in Realtime voices. The `openai-voice-comparison` artifact includes
+an offline player with a chapter selector and all MP3s.
+
+A dispatch with `openai_tts` set to `off` follows the regular GitHub Pages
+deployment.
 
 ## Runtime assets and recovery
 
