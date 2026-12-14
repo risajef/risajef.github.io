@@ -7,15 +7,14 @@ on:
         description: 'Exact committed revision to deploy (blank uses selected ref)'
         required: false
         type: string
-      openai_tts:
-        description: 'Verify the pilot, generate its audio, or compare voices for the blog article'
+      audio:
+        description: 'Deploy current Echo audio, prepare a refreshed Echo archive, or deploy the Piper backup'
         type: choice
-        default: 'off'
+        default: echo
         options:
-          - 'off'
-          - verify
-          - generate
-          - compare
+          - echo
+          - refresh
+          - piper
 
 permissions:
   contents: read
@@ -23,8 +22,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: ${{ inputs.openai_tts == 'off' && 'pages' || 'openai-tts-pilot' }}
-  cancel-in-progress: true
+  group: ${{ inputs.audio == 'refresh' && 'echo-tts-refresh' || 'pages' }}
+  cancel-in-progress: ${{ inputs.audio != 'refresh' }}
 
 jobs:
   build:
@@ -37,16 +36,6 @@ jobs:
           ref: ${{ inputs.revision || github.sha }}
           fetch-depth: 0
           submodules: recursive
-
-      - name: Check pilot configuration
-        if: inputs.openai_tts != 'off'
-        env:
-          REVISION: ${{ inputs.revision }}
-        run: |
-          if [ -n "$REVISION" ]; then
-            echo 'Select the source using the workflow branch and leave revision blank for the OpenAI pilot.'
-            exit 1
-          fi
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -80,62 +69,51 @@ jobs:
       - name: Build embedded tools
         run: npm run build-tools
 
+      - name: Restore the pinned Echo audio
+        if: inputs.audio != 'piper'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .venv/bin/python -m scripts.echo_release restore
+
       - name: Build site
         env:
           PIPER_TTS_GENERATE_AUDIO: "false"
+          SITE_TTS_PROVIDER: ${{ inputs.audio }}
+          ECHO_TTS_PLAN: ${{ inputs.audio == 'refresh' && 'echo-chapters.json' || '' }}
         run: npm run check-site
 
-      - name: Verify the OpenAI chapter plan
-        if: inputs.openai_tts == 'verify' || inputs.openai_tts == 'generate'
-        run: .venv/bin/python scripts/openai_tts.py
-
-      - name: Install preview dependencies
-        if: inputs.openai_tts == 'generate' || inputs.openai_tts == 'compare'
+      - name: Install OpenAI and audio dependencies
+        if: inputs.audio == 'refresh'
         run: |
           uv pip install --python .venv/bin/python 'websocket-client==1.9.0'
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
 
-      - name: Generate chapter MP3s with OpenAI
-        if: inputs.openai_tts == 'generate'
+      - name: Generate Echo audio
+        if: inputs.audio == 'refresh'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: .venv/bin/python scripts/openai_tts.py --output openai-tts-preview
+        run: .venv/bin/python -m scripts.echo_release generate echo-chapters.json echo-tts.tar.gz
 
-      - name: Verify the updated site player
-        if: inputs.openai_tts == 'generate'
-        run: .venv/bin/python scripts/check_site.py
-
-      - name: Upload OpenAI audio preview
-        if: inputs.openai_tts == 'generate'
+      - name: Upload the refreshed Echo archive
+        if: inputs.audio == 'refresh'
         uses: actions/upload-artifact@v4
         with:
-          name: finanzen-beringen-openai-tts
-          path: openai-tts-preview/
-          if-no-files-found: error
-
-      - name: Generate the blog article in all OpenAI voices
-        if: inputs.openai_tts == 'compare'
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: .venv/bin/python scripts/openai_tts.py --compare --output openai-voice-comparison
-
-      - name: Upload OpenAI voice comparison
-        if: inputs.openai_tts == 'compare'
-        uses: actions/upload-artifact@v4
-        with:
-          name: openai-voice-comparison
-          path: openai-voice-comparison/
+          name: echo-tts-runtime
+          path: echo-tts.tar.gz
+          compression-level: 0
           if-no-files-found: error
 
       - name: Upload Pages artifact
-        if: inputs.openai_tts == 'off'
+        if: inputs.audio != 'refresh'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
   deploy:
-    if: inputs.openai_tts == 'off'
+    if: inputs.audio != 'refresh'
     needs: build
     runs-on: ubuntu-latest
     environment:
