@@ -40,6 +40,23 @@ the actual build and deployment result.
 You can also use **Actions → Deploy GitHub Pages → Run workflow**. Supply the
 intended commit SHA in `revision`, or leave it blank to use the selected ref.
 
+## OpenAI audio pilot
+
+The pilot uses `gpt-realtime-2.1-mini` to narrate the German **Finanzen Beringen**
+page. It uses the same chapter boundaries and filenames as Piper. Long chapters
+are sent in smaller requests and encoded as one MP3 per chapter.
+
+1. Add `OPENAI_API_KEY` under **Settings → Secrets and variables → Actions**.
+2. In **Actions → Deploy GitHub Pages → Run workflow**, leave `revision` blank
+   and set `openai_tts` to `generate`. Use `verify` to check the chapter plan
+   without an API key or paid requests.
+3. Download `finanzen-beringen-openai-tts` from the workflow run. Open its root
+   `index.html` to listen. The artifact also includes the site page with its
+   updated player and a manifest with per-request API usage.
+
+The two pilot modes produce a preview workflow run. A dispatch with `openai_tts`
+set to `off` follows the regular GitHub Pages deployment.
+
 ## Runtime assets and recovery
 
 `runtime-assets.lock.json` pins the release name, archive filename, and exact

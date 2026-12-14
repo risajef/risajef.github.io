@@ -7,6 +7,14 @@ on:
         description: 'Exact committed revision to deploy (blank uses selected ref)'
         required: false
         type: string
+      openai_tts:
+        description: 'Finanzen Beringen pilot (verify the plan or generate a downloadable preview)'
+        type: choice
+        default: 'off'
+        options:
+          - 'off'
+          - verify
+          - generate
 
 permissions:
   contents: read
@@ -14,7 +22,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ inputs.openai_tts == 'off' && 'pages' || 'openai-tts-pilot' }}
   cancel-in-progress: true
 
 jobs:
@@ -28,6 +36,16 @@ jobs:
           ref: ${{ inputs.revision || github.sha }}
           fetch-depth: 0
           submodules: recursive
+
+      - name: Check pilot configuration
+        if: inputs.openai_tts != 'off'
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          if [ -n "$REVISION" ]; then
+            echo 'Select the source using the workflow branch and leave revision blank for the OpenAI pilot.'
+            exit 1
+          fi
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -66,12 +84,43 @@ jobs:
           PIPER_TTS_GENERATE_AUDIO: "false"
         run: npm run check-site
 
+      - name: Verify the OpenAI chapter plan
+        if: inputs.openai_tts != 'off'
+        run: .venv/bin/python scripts/openai_tts.py
+
+      - name: Install preview dependencies
+        if: inputs.openai_tts == 'generate'
+        run: |
+          uv pip install --python .venv/bin/python 'websocket-client==1.9.0'
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Generate chapter MP3s with OpenAI
+        if: inputs.openai_tts == 'generate'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: .venv/bin/python scripts/openai_tts.py --output openai-tts-preview
+
+      - name: Verify the updated site player
+        if: inputs.openai_tts == 'generate'
+        run: .venv/bin/python scripts/check_site.py
+
+      - name: Upload OpenAI audio preview
+        if: inputs.openai_tts == 'generate'
+        uses: actions/upload-artifact@v4
+        with:
+          name: finanzen-beringen-openai-tts
+          path: openai-tts-preview/
+          if-no-files-found: error
+
       - name: Upload Pages artifact
+        if: inputs.openai_tts == 'off'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
   deploy:
+    if: inputs.openai_tts == 'off'
     needs: build
     runs-on: ubuntu-latest
     environment:
