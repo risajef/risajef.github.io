@@ -13,6 +13,16 @@ SAMPLE_RATE = 24_000
 CHUNK_CHARS = 1400
 
 
+class IncompleteResponse(RuntimeError):
+    def __init__(self, response: dict):
+        self.status = response["status"]
+        details = response.get("status_details") or {}
+        self.reason = details.get("reason")
+        error = details.get("error") or {}
+        self.code = error.get("code") or error.get("type")
+        super().__init__(f"OpenAI audio response ended with {self.status} ({self.reason or self.code})")
+
+
 def instructions(language: str) -> str:
     locale = {"de": "Swiss Standard German", "en": "English"}[language]
     return (
@@ -69,8 +79,7 @@ def synthesize(socket, text: str) -> tuple[bytes, dict]:
         elif event["type"] == "response.done":
             response = event["response"]
             if response["status"] != "completed":
-                reason = (response.get("status_details") or {}).get("reason")
-                raise RuntimeError(f"OpenAI audio response ended with {response['status']} ({reason})")
+                raise IncompleteResponse(response)
             if not pcm or len(pcm) % 2:
                 raise RuntimeError("OpenAI returned missing or malformed PCM audio")
             return bytes(pcm), response.get("usage") or {}

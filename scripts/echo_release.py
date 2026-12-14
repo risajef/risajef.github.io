@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .artifact_io import replace_directories
-from .openai_tts import MODEL, SAMPLE_RATE, VOICE, realtime_session, split_text, synthesize
+from .openai_tts import MODEL, SAMPLE_RATE, VOICE, IncompleteResponse, realtime_session, split_text, synthesize
 from .publish_runtime_assets import upload, write_checksum
 from .runtime_assets import sha256
 from .site_tts import CACHE, ROOT, chapter_key
@@ -37,31 +37,38 @@ def read_json(path: Path):
 def request_pcm(api_key: str, language: str, text: str) -> bytes:
     from websocket import WebSocketBadStatusException, WebSocketConnectionClosedException, WebSocketTimeoutException
 
-    for attempt in range(5):
+    for attempt in range(6):
         try:
             with realtime_session(api_key, language) as socket:
                 return synthesize(socket, text)[0]
         except WebSocketBadStatusException as error:
-            if error.status_code not in {429, 500, 502, 503, 504}:
+            if error.status_code not in {429, 500, 502, 503, 504} or "insufficient_quota" in str(error.resp_body):
                 raise
-        except RuntimeError as error:
-            if "max_output_tokens" in str(error) and len(text.split()) > 1:
+            failure = f"HTTP {error.status_code}"
+        except IncompleteResponse as error:
+            if error.reason == "max_output_tokens" and len(text.split()) > 1:
                 words = text.split()
                 middle = len(words) // 2
                 return request_pcm(api_key, language, " ".join(words[:middle])) + request_pcm(api_key, language, " ".join(words[middle:]))
+            if error.status != "failed" or error.code in {"invalid_request_error", "insufficient_quota", "content_filter"}:
+                raise
+            failure = str(error)
+        except RuntimeError as error:
             if "rate_limit" not in str(error) and "closed the connection" not in str(error):
                 raise
+            failure = str(error)
         except (WebSocketConnectionClosedException, WebSocketTimeoutException, TimeoutError):
-            pass
-        if attempt < 4:
-            time.sleep(2 ** (attempt + 1) + random.random())
-    raise RuntimeError(f"OpenAI audio failed after five attempts for a {len(text)} character {language} chunk")
+            failure = "a Realtime connection interruption"
+        if attempt < 5:
+            print(f"Retrying a {language} chunk after {failure}", flush=True)
+            time.sleep(2 ** (attempt + 2) + random.random())
+    raise RuntimeError(f"OpenAI audio failed after six attempts for a {len(text)} character {language} chunk: {failure}")
 
 
 def encode(parts: list[Path], output: Path) -> dict:
     with tempfile.TemporaryFile() as pcm:
         for part in parts:
-            with part.open("rb") as handle:
+            with gzip.open(part, "rb") as handle:
                 shutil.copyfileobj(handle, pcm)
         pcm.seek(0)
         subprocess.run([
@@ -77,7 +84,7 @@ def encode(parts: list[Path], output: Path) -> dict:
     return {"seconds": seconds, "bytes": output.stat().st_size, "sha256": sha256(output)}
 
 
-def generate(plan: Path, output: Path, workers: int) -> None:
+def generate(plan: Path, output: Path, workers: int, checkpoint: Path | None = None) -> None:
     chapters = read_json(plan)
     if not chapters or any(key != chapter_key(clip["language"], clip["text"]) for key, clip in chapters.items()):
         raise ValueError("Invalid or empty Echo chapter plan")
@@ -86,6 +93,8 @@ def generate(plan: Path, output: Path, workers: int) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="echo-build-", dir=output.parent) as directory:
         work = Path(directory)
+        chunks = checkpoint or work / "chunks"
+        chunks.mkdir(parents=True, exist_ok=True)
         assets = work / "assets"
         assets.mkdir()
         clips, requests, chapter_chunks = {}, {}, {}
@@ -104,22 +113,26 @@ def generate(plan: Path, output: Path, workers: int) -> None:
                 requests.setdefault(chunk_key, (language, text))
                 chunk_keys.append(chunk_key)
             chapter_chunks[key] = chunk_keys
-        if requests and not api_key:
+        missing = {key: task for key, task in requests.items() if not (chunks / f"{key}.pcm.gz").is_file()}
+        if missing and not api_key:
             raise SystemExit("Set OPENAI_API_KEY to generate missing Echo audio")
-        print(f"Echo: {len(clips)} cached chapters, {len(chapter_chunks)} new chapters, {len(requests)} distinct API requests", flush=True)
+        print(f"Echo: {len(clips)} cached chapters, {len(requests) - len(missing)} cached chunks, {len(missing)} new API requests", flush=True)
 
         def download(item):
             key, (language, text) = item
-            (work / key).write_bytes(request_pcm(api_key, language, text))
+            target = chunks / f"{key}.pcm.gz"
+            temporary = target.with_suffix(".tmp")
+            temporary.write_bytes(gzip.compress(request_pcm(api_key, language, text), compresslevel=1, mtime=0))
+            temporary.replace(target)
 
         # Out-of-band requests get independent sessions, including chunks of long chapters.
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            for index, _ in enumerate(pool.map(download, requests.items()), 1):
-                if index % 25 == 0 or index == len(requests):
-                    print(f"Echo chunks ready: {index}/{len(requests)}", flush=True)
+            for index, _ in enumerate(pool.map(download, missing.items()), 1):
+                if index % 25 == 0 or index == len(missing):
+                    print(f"Echo chunks ready: {index}/{len(missing)}", flush=True)
             def finish(item):
                 key, parts = item
-                return key, encode([work / part for part in parts], assets / f"{key}.mp3")
+                return key, encode([chunks / f"{part}.pcm.gz" for part in parts], assets / f"{key}.mp3")
 
             clips.update(pool.map(finish, chapter_chunks.items()))
 
@@ -195,7 +208,8 @@ def main() -> None:
     generation = commands.add_parser("generate")
     generation.add_argument("plan", type=Path)
     generation.add_argument("output", type=Path)
-    generation.add_argument("--workers", type=int, default=12)
+    generation.add_argument("--workers", type=int, default=10)
+    generation.add_argument("--checkpoint", type=Path)
     local = commands.add_parser("install")
     local.add_argument("archive", type=Path)
     local.add_argument("checksum")
@@ -204,7 +218,7 @@ def main() -> None:
     commands.add_parser("restore")
     args = parser.parse_args()
     if args.command == "generate":
-        generate(args.plan, args.output, args.workers)
+        generate(args.plan, args.output, args.workers, args.checkpoint)
     elif args.command == "install":
         install(args.archive, args.checksum)
     elif args.command == "publish":

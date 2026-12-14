@@ -15,15 +15,20 @@ on:
           - echo
           - refresh
           - piper
+      resume_run:
+        description: 'Optional failed Echo refresh run ID whose completed audio chunks should be reused'
+        required: false
+        type: string
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
 
 concurrency:
-  group: ${{ inputs.audio == 'refresh' && 'echo-tts-refresh' || 'pages' }}
-  cancel-in-progress: ${{ inputs.audio != 'refresh' }}
+  group: ${{ inputs.audio == 'refresh' && github.ref != 'refs/heads/main' && 'echo-tts-preview' || 'pages' }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -91,11 +96,29 @@ jobs:
             sudo apt-get install -y ffmpeg
           fi
 
+      - name: Restore the previous refresh checkpoint
+        if: inputs.audio == 'refresh' && inputs.resume_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: echo-tts-checkpoint
+          path: .cache/echo-chunks
+          run-id: ${{ inputs.resume_run }}
+          github-token: ${{ github.token }}
+
       - name: Generate Echo audio
         if: inputs.audio == 'refresh'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: .venv/bin/python -m scripts.echo_release generate echo-chapters.json echo-tts.tar.gz
+        run: .venv/bin/python -m scripts.echo_release generate echo-chapters.json echo-tts.tar.gz --checkpoint .cache/echo-chunks
+
+      - name: Preserve completed narration after a failed refresh
+        if: failure() && inputs.audio == 'refresh' && hashFiles('.cache/echo-chunks/*.pcm.gz') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: echo-tts-checkpoint
+          path: .cache/echo-chunks/*.pcm.gz
+          retention-days: 7
+          compression-level: 0
 
       - name: Upload the refreshed Echo archive
         if: inputs.audio == 'refresh'
@@ -130,6 +153,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - uses: actions/download-artifact@v4
         with:
           name: echo-tts-runtime
@@ -140,7 +166,7 @@ jobs:
         run: |
           git fetch origin refs/heads/main
           test "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)"
-          python3 -m scripts.echo_release publish .cache/echo-release/echo-tts.tar.gz
+          python -m scripts.echo_release publish .cache/echo-release/echo-tts.tar.gz
           git add -- echo-tts.lock.json
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Pin refreshed Echo narration'

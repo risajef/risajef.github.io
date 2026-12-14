@@ -54,6 +54,10 @@ chapter has an Echo MP3, publishes the verified archive, commits
 `echo-tts-runtime` artifact for review. Ordinary `audio = echo` deployments
 use the pinned archive from `echo-tts.lock.json`.
 
+If a refresh fails after OpenAI has generated some sections, pass that run's
+ID as `resume_run` when starting the next refresh. GitHub retains the completed
+sections as `echo-tts-checkpoint` for seven days.
+
 ## Runtime assets and recovery
 
 `runtime-assets.lock.json` pins the release name, archive filename, and exact
