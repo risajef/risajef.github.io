@@ -244,6 +244,16 @@
                 {% endif %}
             </div>
             {% endif %}
+            {% if page.file %}
+            {% set article_path = page.file.src_path.rsplit('.', 2)[0] %}
+            {% set article_date = config.extra.get('blog_article_dates', {}).get(article_path) %}
+            {% if article_date %}
+            <p class="blog-article-date">
+                {% if article_date.latest_possible %}{{ 'Spätestens' if current_locale == 'de' else 'No later than' }} {% endif %}
+                <time datetime="{{ article_date.date.isoformat() }}">{{ article_date.date.strftime('%d.%m.%Y' if current_locale == 'de' else '%d %b %Y') }}</time>
+            </p>
+            {% endif %}
+            {% endif %}
             {{ page.content }}
             {% if page.meta and page.meta.iframe_fallback_note %}
             <p class="iframe-fallback-note">{{ page.meta.iframe_fallback_note | safe }}</p>

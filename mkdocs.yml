@@ -146,6 +146,41 @@ extra_css:
 hooks:
   - hooks/auto_snippets.py
 extra:
+  # Reviewed against the first commits containing the article text.
+  blog_article_dates:
+    blog/thoughts/balance-between-creation-and-consumption: {date: 2025-08-12, latest_possible: true}
+    blog/thoughts/be-content-but-not-complacent: {date: 2025-08-12, latest_possible: true}
+    blog/thoughts/cleanliness-is-inhuman: {date: 2025-08-12, latest_possible: true}
+    blog/thoughts/feuerwerk: {date: 2026-11-25}
+    blog/thoughts/good-equivalent-truth: {date: 2025-08-22}
+    blog/thoughts/intercession-is-for-you: {date: 2025-08-12, latest_possible: true}
+    blog/thoughts/learn-from-hypocrites: {date: 2025-08-12, latest_possible: true}
+    blog/thoughts/life-is-a-game: {date: 2025-08-12, latest_possible: true}
+    blog/thoughts/love-your-culture: {date: 2025-08-12, latest_possible: true}
+    blog/thoughts/meaning-is-perceivable: {date: 2025-08-12, latest_possible: true}
+    blog/thoughts/nichts-zu-verbergen: {date: 2025-12-15}
+    blog/thoughts/people-who-dislike-children-are-creepy: {date: 2025-08-12, latest_possible: true}
+    blog/thoughts/produce-instead-of-consume: {date: 2025-08-12, latest_possible: true}
+    blog/thoughts/soft-skills-in-hard-skill-jobs: {date: 2025-08-12, latest_possible: true}
+    blog/thoughts/speculations: {date: 2026-05-27}
+    blog/thoughts/the-ladder-of-engel: {date: 2025-08-12, latest_possible: true}
+    blog/thoughts/tolerance-for-foolishness: {date: 2025-08-12, latest_possible: true}
+    blog/thoughts/true-forgotten-ideas-are-worthless: {date: 2025-08-12, latest_possible: true}
+    blog/thoughts/truly-understand: {date: 2025-08-12, latest_possible: true}
+    blog/thoughts/willpower-is-a-limited-resource: {date: 2025-08-12, latest_possible: true}
+    blog/thoughts/wisdom-is-philosophy-that-works: {date: 2025-08-12, latest_possible: true}
+    blog/philosophy/a-comment-on-the-kalam-cosmological-argument: {date: 2025-08-12, latest_possible: true}
+    blog/philosophy/beliefs-are-relevant: {date: 2025-08-12, latest_possible: true}
+    blog/philosophy/metaphysics-is-psychology: {date: 2025-08-12, latest_possible: true}
+    blog/philosophy/theodizee: {date: 2026-04-16}
+    blog/philosophy/truth-is-not-everything: {date: 2025-08-12, latest_possible: true}
+    blog/philosophy/what-is-god: {date: 2025-08-12, latest_possible: true}
+    blog/science/a-failed-experiment-of-compressing-weights-inside-a-neural-network: {date: 2025-10-31}
+    blog/science/compressing-neural-networks: {date: 2025-08-12, latest_possible: true}
+    blog/science/pytorch-is-slow-and-fast-on-windows: {date: 2025-10-09}
+    blog/science/simulating-evolution: {date: 2025-08-12, latest_possible: true}
+    blog/science/vibe-coding: {date: 2026-02-11}
+    blog/science/what-have-we-learned-and-some-educated-guesses: {date: 2025-08-13}
   redirects:
     programming/buchfaltstudio: tools/buchfaltstudio
     de/programming/buchfaltstudio: de/tools/buchfaltstudio
